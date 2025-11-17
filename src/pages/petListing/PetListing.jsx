@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import PetListingCard from "./PetListingCard";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Navbar from "../../shared/navbar/Navbar";
+import useAxiosPublic from "../../hooks/useAxiosPublic";
 
 
 
 const PetListing = () => {
  
+  const axiosPublic = useAxiosPublic();
   const [pets, setPets] = useState([]);
   const [hasMore, setHasMore] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,25 +39,25 @@ const PetListing = () => {
     }
   };
   
-  const fetchPets = () => {
+  const fetchPets = async () => {
     const fetchLimit = itemsToShow;
   
     // Include category parameter only if selectedCategory is not empty
     const categoryParam = selectedCategory ? `&category=${selectedCategory}` : '';
   
-    fetch(`https://serversite-pet-adoption.vercel.app/pets?limit=${fetchLimit}${categoryParam}`)
-      .then(response => response.json())
-      .then(data => {
-        // Sort the data by addedDate in descending order
-        const sortedData = data.sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
-  
-        setPets(sortedData);
-        setHasMore(sortedData.length === fetchLimit);
-      })
-      .catch(error => {
-        console.error("Error fetching pets:", error);
-        setHasMore(false);
-      });
+    try {
+      const response = await axiosPublic.get(`/pets?limit=${fetchLimit}${categoryParam}`);
+      const data = response.data;
+      
+      // Sort the data by addedDate in descending order
+      const sortedData = data.sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
+
+      setPets(sortedData);
+      setHasMore(sortedData.length === fetchLimit);
+    } catch (error) {
+      console.error("Error fetching pets:", error);
+      setHasMore(false);
+    }
   };
   const handleScroll = () => {
     setItemsToShow(prevItems => prevItems + 10);

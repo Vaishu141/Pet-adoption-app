@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const axiosPublic = axios.create({
-    baseURL:'https://serversite-pet-adoption.vercel.app'
+    baseURL:'/api',
+    withCredentials: false
 })
 const useAxiosPublic = () => {
     return axiosPublic;
