@@ -7,15 +7,23 @@ import Inspiration from './homeComponents/inspiration/Inspiration';
 import PetCategory from './homeComponents/petCategory/PetCategory';
 import Footer from '../../shared/footer/Footer';
 import Contact from '../../components/contact/Contact';
+import useAxiosPublic from '../../hooks/useAxiosPublic';
 
 const Home = () => {
+  const axiosPublic = useAxiosPublic();
   const [petsCategory, setPetsCategory] = useState([]);
 
   useEffect(() => {
-    fetch(`https://serversite-pet-adoption.vercel.app/PetCategory`)
-      .then(response => response.json())
-      .then(data => setPetsCategory(data))
-      .catch(error => console.error("Error fetching pets category:", error));
+    const fetchCategories = async () => {
+      try {
+        const response = await axiosPublic.get('/PetCategory');
+        setPetsCategory(response.data);
+      } catch (error) {
+        console.error("Error fetching pets category:", error);
+      }
+    };
+    
+    fetchCategories();
   }, []);
 
   return (
